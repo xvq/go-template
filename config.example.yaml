@@ -3,7 +3,6 @@ app:
   timezone: Asia/Shanghai
 
 server:
-  status_enabled: false
   host: 127.0.0.1
   port: 8080
   read_timeout: 15s
@@ -14,6 +13,7 @@ server:
   body_limit: 4194304
   cors_origins: []
   trusted_proxies: []
+  status_enabled: false
 
 log:
   level: info
