@@ -42,6 +42,7 @@ func (a App) Location() (*time.Location, error) {
 }
 
 type Server struct {
+	StatusEnabled   bool          `yaml:"status_enabled"`
 	Host            string        `yaml:"host"`
 	Port            int           `yaml:"port"`
 	ReadTimeout     time.Duration `yaml:"read_timeout"`

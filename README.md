@@ -79,6 +79,8 @@ scripts/build.go            构建脚本
 
 应用使用 `request → handler → service → resource/response` 的分工。公共资源由 bootstrap 初始化，通过 `core` 使用；业务直接使用 GORM，不额外封装通用 Repository。新增功能的位置、注册入口和已有工具见 [开发文档](docs/development.md)。
 
+可选轻量运行状态接口：设置 `server.status_enabled: true` 后可通过 `/health/status` 查看版本、运行时长、请求计数、goroutine 和 Go 内存估算值。默认关闭，详见 [API 文档](docs/api.md#server-运行状态)。
+
 ## 常用命令
 
 开发时使用 `go run ./cmd <命令>`；构建后使用 `app <命令>`。通过 `-c <路径>` 指定配置文件。

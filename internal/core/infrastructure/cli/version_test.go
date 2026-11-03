@@ -5,6 +5,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/xvq/go-template/internal/core/infrastructure/buildinfo"
 )
 
 func TestVersionWithoutConfig(t *testing.T) {
@@ -15,7 +17,7 @@ func TestVersionWithoutConfig(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Version:    " + version, "Commit:     " + commit, "Build time: " + buildTime, runtime.Version()} {
+	for _, want := range []string{"Version:    " + buildinfo.Version, "Commit:     " + buildinfo.Commit, "Build time: " + buildinfo.BuildTime, runtime.Version()} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("missing %q: %s", want, out.String())
 		}

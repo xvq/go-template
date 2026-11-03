@@ -72,3 +72,18 @@ func TestStrictConfigAndFalseValues(t *testing.T) {
 		t.Fatal("bad port accepted")
 	}
 }
+
+func TestStatusEnabledConfig(t *testing.T) {
+	if Defaults().Server.StatusEnabled {
+		t.Fatal("status enabled by default")
+	}
+	for _, value := range []string{"true", "false"} {
+		cfg, err := Parse([]byte("server:\n  status_enabled: " + value + "\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.Server.StatusEnabled != (value == "true") {
+			t.Fatal("status switch not parsed")
+		}
+	}
+}

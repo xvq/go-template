@@ -3,6 +3,7 @@ app:
   timezone: Asia/Shanghai
 
 server:
+  status_enabled: false
   host: 127.0.0.1
   port: 8080
   read_timeout: 15s

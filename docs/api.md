@@ -159,3 +159,20 @@
 | `GET /health/ready` | MySQL、Redis 可用 | `{"status":"ready"}` |
 
 就绪检查不检查迁移版本、队列积压或外部业务依赖。
+
+### Server 运行状态
+
+设置 `server.status_enabled: true` 后，`GET /health/status` 返回当前 server 的轻量状态，使用相同的响应信封，无需认证。默认关闭，关闭时该路径返回 404，也不采集请求计数。
+
+| data 字段 | 含义 |
+| --- | --- |
+| `app_name` | 配置中的应用名称 |
+| `version` / `commit` | 构建版本 / 提交号，普通 go run 为 dev / unknown |
+| `started_at` | 本次 server 初始化时间，UTC RFC3339 |
+| `uptime_seconds` | 从初始化开始的运行时长，整数秒 |
+| `requests_total` | 累计进入请求处理链的请求数，包含失败请求 |
+| `requests_active` | 尚未退出请求处理链的请求数 |
+| `goroutines` | 当前进程的 goroutine 数量 |
+| `memory_bytes` | Go 运行时管理的总内存减去已归还操作系统的堆内存，单位字节；是估算值，不是进程 RSS |
+
+计数排除 `/health/live`、`/health/ready`、`/health/status`，重启后归零；流式响应以处理链返回为结束，不追踪后续传输。运行时指标在查询时读取，各字段不是同一时刻的原子快照。状态仅反映当前 server，不汇总其他实例、schedule 或 queue。

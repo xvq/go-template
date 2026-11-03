@@ -76,9 +76,9 @@ func run() error {
 	if err := os.MkdirAll(filepath.Dir(*destination), 0755); err != nil {
 		return err
 	}
-	pkg := module + "/internal/core/infrastructure/cli"
+	pkg := module + "/internal/core/infrastructure/buildinfo"
 	stamp := time.Now().UTC().Format(time.RFC3339)
-	flags := fmt.Sprintf("-s -w -X %s.version=%s -X %s.commit=%s -X %s.buildTime=%s", pkg, version, pkg, commit, pkg, stamp)
+	flags := fmt.Sprintf("-s -w -X %s.Version=%s -X %s.Commit=%s -X %s.BuildTime=%s", pkg, version, pkg, commit, pkg, stamp)
 	cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-ldflags", flags, "-o", *destination, "./cmd")
 	cmd.Env = os.Environ()
 	cmd.Env = append(cmd.Env, "GOOS="+*targetOS, "GOARCH="+*targetArch, "CGO_ENABLED=0")

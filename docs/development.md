@@ -15,7 +15,7 @@
 | `core/middleware/register.go` | 全局中间件及执行顺序 |
 | `core/bootstrap/dependencies.go` | 各常驻进程需要哪些资源 |
 
-具体应用在自己的 `routes.go` 中创建 service、handler 并注册接口。全局中间件依次为请求生命周期、panic 恢复、可选 CORS，之后注册健康检查和应用路由；应用中间件放在最终 handler 之前。
+具体应用在自己的 `routes.go` 中创建 service、handler 并注册接口。全局中间件依次为可选状态计数、请求生命周期、panic 恢复、可选 CORS，之后注册健康检查和应用路由；应用中间件放在最终 handler 之前。
 
 ## 新增接口
 
@@ -172,3 +172,9 @@ go test -tags=integration ./integration -count=1 -timeout=3m
 测试创建并删除随机 MySQL 数据库，需要建库/删库权限；Redis 必须是独占、初始为空的测试 DB（默认 15），结束后清理。禁止连接生产服务或并发使用同一个测试 DB。未配置服务地址的测试会跳过，跳过不代表验证通过。这些环境变量只用于测试。
 
 CI 执行 Windows/Linux 单元测试、构建、vet、Linux race 检查和真实 MySQL/Redis 集成测试。
+
+## Server 状态采集
+
+`core/infrastructure/serverstatus` 保存每次 server 初始化时间和原子请求计数，查询时读取 goroutine 与 Go 内存估算值。bootstrap 仅在 `server.status_enabled` 开启时创建 Collector、注册计数中间件和 `/health/status`；没有全局状态实例或后台采集任务。计数中间件位于请求生命周期外层，健康路径跳过计数，其他请求在处理链退出时结束计数。
+
+构建信息集中在 `core/infrastructure/buildinfo`，由构建脚本注入，CLI version 和状态接口共用。字段及统计口径见 [API 文档](api.md#server-运行状态)。

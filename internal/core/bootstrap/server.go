@@ -11,6 +11,8 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/xvq/go-template/internal/core"
 	"github.com/xvq/go-template/internal/core/config"
+	"github.com/xvq/go-template/internal/core/infrastructure/buildinfo"
+	"github.com/xvq/go-template/internal/core/infrastructure/serverstatus"
 	"github.com/xvq/go-template/internal/core/infrastructure/validator"
 	"github.com/xvq/go-template/internal/core/middleware"
 	"github.com/xvq/go-template/internal/core/response"
@@ -23,6 +25,10 @@ func NewServer(ctx context.Context) (*fiber.App, error) {
 		return nil, err
 	}
 	c := core.Config
+	var stats *serverstatus.Collector
+	if c.Server.StatusEnabled {
+		stats = serverstatus.New(c.App.Name, buildinfo.Version, buildinfo.Commit)
+	}
 	errors := response.ErrorHandler()
 	fiberConfig := fiber.Config{AppName: c.App.Name, Immutable: true, ReadTimeout: c.Server.ReadTimeout, WriteTimeout: c.Server.WriteTimeout, IdleTimeout: c.Server.IdleTimeout, BodyLimit: c.Server.BodyLimit, ErrorHandler: errors}
 	if len(c.Server.TrustedProxies) > 0 {
@@ -31,7 +37,13 @@ func NewServer(ctx context.Context) (*fiber.App, error) {
 		fiberConfig.ProxyHeader = "X-Forwarded-For"
 	}
 	app := fiber.New(fiberConfig)
-	middleware.Register(app, ctx, errors)
+	middleware.Register(app, ctx, errors, stats)
+	if stats != nil {
+		app.Get("/health/status", func(c fiber.Ctx) error {
+			c.Set("Cache-Control", "no-store")
+			return response.OK(c, stats.Snapshot())
+		})
+	}
 	app.Get("/health/live", func(c fiber.Ctx) error { return response.OK(c, fiber.Map{"status": "ok"}) })
 	app.Get("/health/ready", func(c fiber.Ctx) error {
 		check, cancel := context.WithTimeout(c.Context(), 2*time.Second)
