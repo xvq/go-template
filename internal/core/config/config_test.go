@@ -53,6 +53,31 @@ func TestApplicationTimezone(t *testing.T) {
 		t.Fatal("removed schedule.timezone accepted")
 	}
 }
+func TestScopedValidationAcrossSections(t *testing.T) {
+	c := Defaults()
+	c.Auth.Admin.LoginLimit = 0
+	if err := c.Validate("schedule"); err != nil {
+		t.Fatalf("schedule must not require auth: %v", err)
+	}
+	if err := c.Validate("server"); err == nil {
+		t.Fatal("server accepted invalid auth")
+	}
+
+	c.Queue.Enabled = true
+	c.Redis.DB = -1
+	if err := c.Validate("queue"); err == nil {
+		t.Fatal("queue accepted invalid shared Redis database")
+	}
+	c.Queue.Redis.Address = "127.0.0.1:6380"
+	if err := c.Validate("queue"); err != nil {
+		t.Fatalf("queue with a dedicated address must not require the shared Redis database: %v", err)
+	}
+	c.Redis.Timeout = 0
+	if err := c.Validate("queue"); err == nil {
+		t.Fatal("queue accepted invalid shared Redis timeout")
+	}
+}
+
 func TestStrictConfigAndFalseValues(t *testing.T) {
 	if _, err := Parse([]byte("redis:\n  adress: localhost\n")); err == nil {
 		t.Fatal("unknown field accepted")

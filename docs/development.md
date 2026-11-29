@@ -14,8 +14,15 @@
 | `core/route/register.go` | 挂载哪些应用路由 |
 | `core/middleware/register.go` | 全局中间件及执行顺序 |
 | `core/bootstrap/dependencies.go` | 各常驻进程需要哪些资源 |
+| `core/config/config.go` | 组装 YAML 顶层配置段和按命令校验 |
 
 具体应用在自己的 `routes.go` 中创建 service、handler 并注册接口。全局中间件依次为可选状态计数、请求生命周期、panic 恢复、可选 CORS，之后注册健康检查和应用路由；应用中间件放在最终 handler 之前。
+
+## 新增配置段
+
+在 `internal/core/config` 中按配置段建文件，例如 `ai.go`，在同一文件定义强类型结构、默认值函数和 `Validate() error`。在 `config.go` 的 `Config` 里添加带 YAML 标签的字段，并在 `Defaults()` 中组装该段的默认值。将可公开的示例值写入 `config.example.yaml`，供 `config:init` 生成配置。
+
+`config.Load` 会把整份 YAML 严格解码到 `Config`，包括命令暂时用不到的段。只有需要该能力的入口才应调用该段的 `Validate()`。通过 `Config.Validate(parts...)` 集中校验时，在组装器中加入对应的分支。
 
 ## 新增接口
 
